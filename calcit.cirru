@@ -574,7 +574,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
                 add-watch! *store :change $ fn (store prev) (render-app!)
                 render-app!
@@ -635,6 +635,7 @@
           :schema $ quote $ Fn Input
             -> $ Option Op
             :generics Input
+            :open :decode
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store (Store :n 1 :finger? false :slider-drag None)
           :examples $ []
