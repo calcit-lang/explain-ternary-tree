@@ -563,8 +563,8 @@
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ load-console-formatter!
             let
-                observer $ unsafe-coerce (new FontFaceObserver/default "|Josefin Sans") FontFaceObserverHost
-                font-load $ unsafe-coerce (.!load observer) PromiseHost
+                observer $ js-cast (new FontFaceObserver/default "|Josefin Sans") 'app.main/FontFaceObserverHost
+                font-load $ js-cast (.!load observer) 'app.main/PromiseHost
               .!then font-load $ fn (_observer) (render-app!)
             add-watch! *store :change $ fn (store prev) (render-app!)
             render-control!
