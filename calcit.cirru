@@ -561,9 +561,9 @@
           :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
-            if dev? $ load-console-formatter!
+            if dev? $ calcit.js/load-console-formatter!
             let
-                observer $ js-cast (new FontFaceObserver/default "|Josefin Sans") 'app.main/FontFaceObserverHost
+                observer $ js-cast (calcit.js/new FontFaceObserver/default "|Josefin Sans") 'app.main/FontFaceObserverHost
                 font-load $ js-cast (.!load observer) 'app.main/PromiseHost
               .!then font-load $ fn (_observer) (render-app!)
             add-watch! *store :change $ fn (store prev) (render-app!)
