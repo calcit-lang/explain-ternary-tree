@@ -18,11 +18,20 @@
                 finger? $ :finger? store
                 slider-state $ match (:slider-drag store)
                   (:some drag)
-                    {}
-                      :cursor $ [] :c
-                      :data $ .to-map drag
+                    assert-type
+                      {}
+                        :cursor $ [] :c
+                        :data $ assert-type
+                          {}
+                            :v0 $ :v0 drag
+                            :x0 $ :x0 drag
+                            :dragging? $ :dragging? drag
+                          Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
+                      Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
                   (:none)
-                    {} $ :cursor $ [] :c
+                    assert-type
+                      {} $ :cursor $ [] :c
+                      Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
                 viewport-height $ decode-map-as js/window.innerHeight 'Number
               container
                 {} $ :position $ [] 0
@@ -35,34 +44,39 @@
                   :position $ [] 400 10
                   :align-right? false
                   :on-pointertap $ fn (e d!)
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
                     js-ffi.browser/element-request-fullscreen! $ .unwrap $ js-ffi.browser/document-body
                 comp-button $ {} (:text |Start)
                   :position $ [] 480 10
                   :align-right? false
-                  :on-pointertap $ fn (e d!) (js-ffi.browser/clear-interval! @*inc-task)
+                  :on-pointertap $ fn (e d!)
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    js-ffi.browser/clear-interval! @*inc-task
                     reset! *inc-task $ js-ffi.browser/set-interval!
                       fn ()
-                        d! $ app.schema/Op :inc
+                        d! $ phlox.schema/PhloxOp :op :inc None
                         , &unit
                       , 1000
+                    , &unit
                 comp-slider slider-state $ {} (:unit 0.2) (:min 1) (:max 1000) (:round? true) (:value n)
                   :position $ [] -300 -20
                   :fill $ hslx 200 50 40
                   :color $ hslx 200 0 80
                   :on-change $ fn (value dispatch!)
-                    hint-fn $ Fn Number
-                      Fn app.schema/Op $ -> Unit
-                      -> Unit
-                    dispatch! $ app.schema/Op :n value
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    dispatch! $ phlox.schema/PhloxOp :op :n $ Some value
+                    , &unit
                 comp-button $ {}
                   :text $ if finger? |Ternary? |Finger?
                   :position $ [] -100 -20
                   :align-right? false
                   :on-pointertap $ fn (e d!)
-                    d! $ app.schema/Op :toggle-model
+                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    d! $ phlox.schema/PhloxOp :op :toggle-model None
+                    , &unit
                 if finger? (comp-fingertree-demo n) (comp-ternary-demo n)
           :examples $ []
-          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -558,7 +572,7 @@
               (:none) (eprintln "|unknown op" event)
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state)
+          :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ calcit.js/load-console-formatter!
@@ -574,13 +588,16 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (store prev) (render-app!)
-                render-app!
-                replace-control-loop! 8 on-control-event
-                hud! |ok~ |Ok
-              hud! |error build-errors
+            let
+                hud $ js-cast hud! $ Fn String String (-> Unit)
+                err-val $ js-value:from build-errors
+              if (js-value:nullish? err-val)
+                do (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
+                  add-watch! *store :change $ fn (store prev) (render-app!)
+                  render-app!
+                  replace-control-loop! 8 on-control-event
+                  hud |ok~ |Ok
+                hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -620,21 +637,30 @@
           :schema $ quote StructDef
         'decode-op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-op (op)
-            if
-              and (enum? op)
-                = (enum-definition op) (Some Op)
-              Some $ decode-map-as op Op
-              match op
-                (:states cursor data)
-                  if
-                    &= cursor $ [] :c
-                    Some $ Op :slider-drag $ decode-map-as data SliderDrag
-                    , None
-                _ None
+            match op
+              (:op tag payload)
+                cond
+                    = tag :inc
+                    Some $ Op :inc
+                  (= tag :toggle-model)
+                    Some $ Op :toggle-model
+                  (= tag :n)
+                    match payload
+                      (:some v)
+                        Some $ Op :n $ decode-map-as v 'Number
+                      (:none) None
+                  true None
+              (:states cursor data)
+                if
+                  &= cursor $ [] :c
+                  match data
+                    (:some v)
+                      Some $ Op :slider-drag $ decode-map-as v SliderDrag
+                    (:none) None
+                  , None
           :examples $ []
-          :schema $ quote $ Fn Input
+          :schema $ quote $ Fn phlox.schema/PhloxOp
             -> $ Option Op
-            :generics Input
             :open :decode
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store (Store :n 1 :finger? false :slider-drag None)
@@ -670,12 +696,18 @@
                 selected $ updater incremented $ app.schema/Op :n 10
                 toggled $ updater selected $ app.schema/Op :toggle-model
                 drag $ app.schema/SliderDrag :v0 10 :x0 32 :dragging? true
+                drag-data $ assert-type
+                  {}
+                    :v0 $ :v0 drag
+                    :x0 $ :x0 drag
+                    :dragging? $ :dragging? drag
+                  Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
                 updated $ updater toggled $ .unwrap
-                  app.schema/decode-op $ :: :states ([] :c) (.to-map drag)
+                  app.schema/decode-op $ phlox.schema/PhloxOp :states ([] :c) (Some drag-data)
               assert= 2 $ :n incremented
               assert= 10 $ :n updated
               assert= true $ :finger? updated
               assert= (Some drag) (:slider-drag updated)
-              assert= None $ app.schema/decode-op $ :: :states ([] :other) ({})
+              assert= None $ app.schema/decode-op $ phlox.schema/PhloxOp :states ([] :other) None
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
