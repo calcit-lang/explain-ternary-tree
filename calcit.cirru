@@ -6,7 +6,7 @@
     {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :feature-policy $ {}
       :modules $ [] |memof/ |respo-ui.calcit/ |phlox/ |touch-control/
-      :type-slots $ {}
+      :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
@@ -44,17 +44,17 @@
                   :position $ [] 400 10
                   :align-right? false
                   :on-pointertap $ fn (e d!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
                     js-ffi.browser/element-request-fullscreen! $ .unwrap $ js-ffi.browser/document-body
                 comp-button $ {} (:text |Start)
                   :position $ [] 480 10
                   :align-right? false
                   :on-pointertap $ fn (e d!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
                     js-ffi.browser/clear-interval! @*inc-task
                     reset! *inc-task $ js-ffi.browser/set-interval!
                       fn ()
-                        d! $ phlox.schema/PhloxOp :op :inc None
+                        d! (phlox.schema/PhloxOp :op :inc None) None
                         , &unit
                       , 1000
                     , &unit
@@ -63,16 +63,18 @@
                   :fill $ hslx 200 50 40
                   :color $ hslx 200 0 80
                   :on-change $ fn (value dispatch!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
-                    dispatch! $ phlox.schema/PhloxOp :op :n $ Some value
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    dispatch!
+                      phlox.schema/PhloxOp :op :n $ Some value
+                      , None
                     , &unit
                 comp-button $ {}
                   :text $ if finger? |Ternary? |Finger?
                   :position $ [] -100 -20
                   :align-right? false
                   :on-pointertap $ fn (e d!)
-                    hint-fn $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
-                    d! $ phlox.schema/PhloxOp :op :toggle-model None
+                    fn-type $ Fn phlox.schema/PhloxPropValue phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                    d! (phlox.schema/PhloxOp :op :toggle-model None) None
                     , &unit
                 if finger? (comp-fingertree-demo n) (comp-ternary-demo n)
           :examples $ []
@@ -561,7 +563,9 @@
                 = op $ schema/Op :inc
                 >= (:n @*store) 200
               js-ffi.browser/clear-interval! @*inc-task
-              reset! *store $ updater @*store op
+              do
+                reset! *store $ updater @*store op
+                render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
@@ -580,7 +584,6 @@
                 observer $ js-cast (calcit.js/new FontFaceObserver/default "|Josefin Sans") 'app.main/FontFaceObserverHost
                 font-load $ js-cast (.!load observer) 'app.main/PromiseHost
               .!then font-load $ fn (_observer) (render-app!)
-            add-watch! *store :change $ fn (store prev) (render-app!)
             render-control!
             start-control-loop! 8 on-control-event
             println "|App Started"
@@ -592,11 +595,7 @@
                 hud $ js-cast hud! $ Fn String String (-> Unit)
                 err-val $ js-value:from build-errors
               if (js-value:nullish? err-val)
-                do (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
-                  add-watch! *store :change $ fn (store prev) (render-app!)
-                  render-app!
-                  replace-control-loop! 8 on-control-event
-                  hud |ok~ |Ok
+                do (println "|Code updated.") (clear-phlox-caches!) (render-app!) (replace-control-loop! 8 on-control-event) (hud |ok~ |Ok)
                 hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
           :examples $ []
