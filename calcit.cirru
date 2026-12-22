@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |memof/ |respo-ui.calcit/ |phlox/ |touch-control/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn comp-container (store)
             ; println |Store store $ :tab store
             let
@@ -77,40 +76,34 @@
                     d! (phlox.schema/PhloxOp :op :toggle-model None) None
                     , &unit
                 if finger? (comp-fingertree-demo n) (comp-ternary-demo n)
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            phlox.comp.slider :refer $ comp-slider
-            respo-ui.core :as ui
-            memof.alias :refer $ memof-call
-            phlox.complex :as complex
-            app.task :refer $ *inc-task
-            app.comp.ternary-tree :refer $ comp-ternary-demo
-            app.comp.fingertree :refer $ comp-fingertree-demo
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          phlox.comp.slider :refer $ comp-slider
+          respo-ui.core :as ui
+          memof.alias :refer $ memof-call
+          phlox.complex :as complex
+          app.task :refer $ *inc-task
+          app.comp.ternary-tree :refer $ comp-ternary-demo
+          app.comp.fingertree :refer $ comp-fingertree-demo
     'app.comp.fingertree $ %{} 'FileEntry
       :defs $ {}
-        'FingerBranch $ %{} 'CodeEntry (:doc |)
+        'FingerBranch $ %{} 'CodeEntry
           :code $ quote $ defenum FingerBranch (:node2 app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode) (:node3 app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode)
-          :examples $ []
           :schema $ quote EnumDef
-        'FingerDigit $ %{} 'CodeEntry (:doc |)
+        'FingerDigit $ %{} 'CodeEntry
           :code $ quote $ defenum FingerDigit (:d1 app.comp.fingertree/FingerNode) (:d2 app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode) (:d3 app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode) (:d4 app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode app.comp.fingertree/FingerNode)
-          :examples $ []
           :schema $ quote EnumDef
-        'FingerNode $ %{} 'CodeEntry (:doc |)
+        'FingerNode $ %{} 'CodeEntry
           :code $ quote $ defunion FingerNode Number FingerTree FingerBranch FingerDigit
-          :examples $ []
           :schema $ quote UnionDef
-        'FingerTree $ %{} 'CodeEntry (:doc |)
+        'FingerTree $ %{} 'CodeEntry
           :code $ quote $ defenum FingerTree (:empty) (:single app.comp.fingertree/FingerNode) (:deep app.comp.fingertree/FingerDigit app.comp.fingertree/FingerTree app.comp.fingertree/FingerDigit)
-          :examples $ []
           :schema $ quote EnumDef
-        'comp-finger-node $ %{} 'CodeEntry (:doc |)
+        'comp-finger-node $ %{} 'CodeEntry
           :code $ quote $ defn comp-finger-node (tree base level)
             let
                 w-unit 8
@@ -265,9 +258,8 @@
                     :position $ complex/add base $ [] 0 8
                     :align :center
                     :style $ {} (:fill |red) (:font-size 10) (:font-family |Hind)
-          :examples $ []
           :schema $ quote $ Fn FingerNode (List Number) Number (-> phlox.schema/PhloxElement)
-        'comp-fingertree-demo $ %{} 'CodeEntry (:doc |)
+        'comp-fingertree-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-fingertree-demo (size)
             let
                 tree $ loop
@@ -277,18 +269,16 @@
                     recur (finger-append acc n) (inc n)
                     , acc
               comp-finger-node tree ([] -300 20) 0
-          :examples $ []
           :schema $ quote $ Fn Number (-> phlox.schema/PhloxElement)
-        'digit-append $ %{} 'CodeEntry (:doc |)
+        'digit-append $ %{} 'CodeEntry
           :code $ quote $ defn digit-append (digit value)
             match digit
               (:d1 a) (FingerDigit :d2 a value)
               (:d2 a b) (FingerDigit :d3 a b value)
               (:d3 a b c) (FingerDigit :d4 a b c value)
               (:d4 _a _b _c _d) (raise "|already full, cannot append")
-          :examples $ []
           :schema $ quote $ Fn FingerDigit FingerNode (-> FingerDigit)
-        'finger-append $ %{} 'CodeEntry (:doc |)
+        'finger-append $ %{} 'CodeEntry
           :code $ quote $ defn finger-append (tree value)
             match tree
               (:empty) (FingerTree :single value)
@@ -301,7 +291,6 @@
                       finger-append middle $ FingerBranch :node3 a b c
                       FingerDigit :d2 d value
                   _ $ FingerTree :deep left middle $ digit-append right value
-          :examples $ []
           :schema $ quote $ Fn FingerTree FingerNode (-> FingerTree)
           :tests $ [] $ %{} 'TestEntry (:name |append-preserves-leaves)
             :code $ quote $ do
@@ -323,7 +312,7 @@
                   recur (finger-append tree n) (inc n)
                   , &unit
             :tags $ #{} :unit
-        'finger-count $ %{} 'CodeEntry (:doc |)
+        'finger-count $ %{} 'CodeEntry
           :code $ quote $ defn finger-count (node)
             match node
               (Number _) 1
@@ -348,27 +337,24 @@
                     + (finger-count a) (finger-count b) (finger-count c)
                   (:d4 a b c d)
                     + (finger-count a) (finger-count b) (finger-count c) (finger-count d)
-          :examples $ []
           :schema $ quote $ Fn FingerNode (-> Number)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.fingertree
-          :require
-            phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            phlox.comp.slider :refer $ comp-slider
-            respo-ui.core :as ui
-            memof.alias :refer $ memof-call
-            phlox.complex :as complex
-            app.comp.ternary-tree :refer $ style-line
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.fingertree $ :require
+          phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          phlox.comp.slider :refer $ comp-slider
+          respo-ui.core :as ui
+          memof.alias :refer $ memof-call
+          phlox.complex :as complex
+          app.comp.ternary-tree :refer $ style-line
     'app.comp.ternary-tree $ %{} 'FileEntry
       :defs $ {}
-        'Tree $ %{} 'CodeEntry (:doc |)
+        'Tree $ %{} 'CodeEntry
           :code $ quote $ defenum Tree (:leaf Number)
             :branch $ List app.comp.ternary-tree/Tree
-          :examples $ []
           :schema $ quote EnumDef
-        'build-ternary-tree $ %{} 'CodeEntry (:doc |)
+        'build-ternary-tree $ %{} 'CodeEntry
           :code $ quote $ defn build-ternary-tree (size offset)
             cond
                 = size 0
@@ -387,9 +373,8 @@
                 Tree :branch $ [] (build-ternary-tree left-size offset)
                   build-ternary-tree middle-size $ + offset left-size
                   build-ternary-tree right-size $ + offset left-size middle-size
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Tree)
-        'comp-node $ %{} 'CodeEntry (:doc |)
+        'comp-node $ %{} 'CodeEntry
           :code $ quote $ defn comp-node (tree base center? level)
             let
                 unit 16
@@ -453,26 +438,22 @@
                     :align :center
                     :style $ {} (:font-size 13) (:font-family |Hind)
                       :fill $ hclx 220 90 80
-          :examples $ []
           :schema $ quote $ Fn Tree (List Number) Bool Number (-> phlox.schema/PhloxElement)
-        'comp-ternary-demo $ %{} 'CodeEntry (:doc |)
+        'comp-ternary-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-ternary-demo (size)
             let
                 tree $ get-vec-tree size
               comp-node tree ([] -200 20) true 0
-          :examples $ []
           :schema $ quote $ Fn Number (-> phlox.schema/PhloxElement)
-        'count-recursive $ %{} 'CodeEntry (:doc |)
+        'count-recursive $ %{} 'CodeEntry
           :code $ quote $ defn count-recursive (tree)
             match tree
               (:leaf value) 1
               (:branch children)
                 foldl (map children count-recursive) 0 &+
-          :examples $ []
           :schema $ quote $ Fn Tree (-> Number)
-        'get-vec-tree $ %{} 'CodeEntry (:doc |)
+        'get-vec-tree $ %{} 'CodeEntry
           :code $ quote $ defn get-vec-tree (n) (build-ternary-tree n 0)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Tree)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-leaf-count)
             :code $ quote $ do
@@ -504,58 +485,51 @@
                 Tree :branch $ [] (Tree :leaf 0)
                   Tree :branch $ [] (Tree :leaf 1) (Tree :leaf 2)
                   Tree :leaf 3
-        'style-line $ %{} 'CodeEntry (:doc |)
+        'style-line $ %{} 'CodeEntry
           :code $ quote $ def style-line
             {} (:width 2) (:alpha 1)
               :color $ hclx 220 100 60
-          :examples $ []
           :schema $ quote $ Map Tag Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.ternary-tree
-          :require
-            phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            phlox.comp.slider :refer $ comp-slider
-            respo-ui.core :as ui
-            memof.alias :refer $ memof-call
-            phlox.complex :as complex
-            app.task :refer $ *inc-task
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.ternary-tree $ :require
+          phlox.core :refer $ g hslx hclx rect circle text container graphics create-list >> polyline
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          phlox.comp.slider :refer $ comp-slider
+          respo-ui.core :as ui
+          memof.alias :refer $ memof-call
+          phlox.complex :as complex
+          app.task :refer $ *inc-task
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main.css) (:cdn-url |http://cdn.tiye.me/phlox/) (:title |Phlox) (:icon |http://cdn.tiye.me/logo/quamolit.png) (:storage-key |phlox)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store schema/store
-          :examples $ []
           :schema $ quote $ Ref schema/Store
-        'FontFaceObserverHost $ %{} 'CodeEntry (:doc |)
+        'FontFaceObserverHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FontFaceObserverHost
             .load $ Fn $ -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'PromiseHost $ %{} 'CodeEntry (:doc |)
+        'PromiseHost $ %{} 'CodeEntry
           :code $ quote $ deftrait PromiseHost
             .then $ Fn
               Fn app.main/FontFaceObserverHost $ -> Unit
               -> JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when dev? $ println |dispatch! op
             if
@@ -567,17 +541,15 @@
                 reset! *store $ updater @*store op
                 render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'dispatch-event! $ %{} 'CodeEntry (:doc |)
+        'dispatch-event! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-event! (event)
             match (schema/decode-op event)
               (:some op) (dispatch! op)
               (:none) (eprintln "|unknown op" event)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (; js/console.log PIXI)
             if dev? $ calcit.js/load-console-formatter!
             let
@@ -587,9 +559,8 @@
             render-control!
             start-control-loop! 8 on-control-event
             println "|App Started"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 hud $ js-cast hud! $ Fn String String (-> Unit)
@@ -598,43 +569,37 @@
                 do (println "|Code updated.") (clear-phlox-caches!) (render-app!) (replace-control-loop! 8 on-control-event) (hud |ok~ |Ok)
                 hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render! (comp-container @*store) dispatch-event! $ {}
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require (|pixi.js :as PIXI)
-            phlox.core :refer $ render! clear-phlox-caches! on-control-event
-            app.comp.container :refer $ comp-container
-            app.schema :as schema
-            app.config :refer $ dev?
-            |nanoid :refer $ nanoid
-            app.updater :refer $ updater
-            |fontfaceobserver-es :as FontFaceObserver
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            app.task :refer $ *inc-task
-            touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require (|pixi.js :as PIXI)
+          phlox.core :refer $ render! clear-phlox-caches! on-control-event
+          app.comp.container :refer $ comp-container
+          app.schema :as schema
+          app.config :refer $ dev?
+          |nanoid :refer $ nanoid
+          app.updater :refer $ updater
+          |fontfaceobserver-es :as FontFaceObserver
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          app.task :refer $ *inc-task
+          touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op (:n Number) (:inc) (:toggle-model) (:slider-drag app.schema/SliderDrag)
-          :examples $ []
           :schema $ quote EnumDef
-        'SliderDrag $ %{} 'CodeEntry (:doc |)
+        'SliderDrag $ %{} 'CodeEntry
           :code $ quote $ defstruct SliderDrag (:v0 Number) (:x0 Number) (:dragging? Bool)
-          :examples $ []
           :schema $ quote StructDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store (:n Number) (:finger? Bool)
             :slider-drag $ Option app.schema/SliderDrag
-          :examples $ []
           :schema $ quote StructDef
-        'decode-op $ %{} 'CodeEntry (:doc |)
+        'decode-op $ %{} 'CodeEntry
           :code $ quote $ defn decode-op (op)
             match op
               (:op tag payload)
@@ -657,27 +622,24 @@
                       Some $ Op :slider-drag $ decode-map-as v SliderDrag
                     (:none) None
                   , None
-          :examples $ []
           :schema $ quote $ Fn phlox.schema/PhloxOp
             -> $ Option Op
             :open :decode
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store (Store :n 1 :finger? false :slider-drag None)
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.task $ %{} 'FileEntry
       :defs $ {} $ '*inc-task
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defref *inc-task 0
-          :examples $ []
           :schema $ quote $ Ref Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.task
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.task
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op)
             match op
               (:n n) (assoc store :n n)
@@ -687,7 +649,6 @@
                 assoc store :finger? $ not $ :finger? store
               (:slider-drag drag)
                 assoc store :slider-drag $ Some drag
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |enum-count-and-cursor)
             :code $ quote $ let
@@ -708,5 +669,5 @@
               assert= true $ :finger? updated
               assert= (Some drag) (:slider-drag updated)
               assert= None $ app.schema/decode-op $ phlox.schema/PhloxOp :states ([] :other) None
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
