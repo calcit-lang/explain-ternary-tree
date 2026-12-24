@@ -4,6 +4,8 @@ Explain ternary tree
 
 Live demo http://repo.calcit-lang.org/explain-ternary-tree/
 
+Browse source in <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/explain-ternary-tree" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>.
+
 explained ternary-tree:
 
 ![](https://pbs.twimg.com/media/FRc1T_paUAEbTky?format=jpg&name=4096x4096)
