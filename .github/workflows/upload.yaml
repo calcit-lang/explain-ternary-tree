@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6.5.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -36,7 +36,7 @@ jobs:
           yarn --version
 
       - name: Set up Calcit and Caps
-        uses: calcit-lang/setup-calcit@v1.6.1
+        uses: calcit-lang/setup-calcit@v1.7.0
         with:
           tools: calcit,caps
           deps-file: deps.cirru
@@ -91,7 +91,7 @@ jobs:
 
       - name: Retain tested preview
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: explain-ternary-preview
           path: dist/
